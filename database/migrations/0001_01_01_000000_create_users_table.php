@@ -14,7 +14,9 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('message')->nullable();
+            $table->string('email')->unique();       // FIX: was nullable(), must be unique & required
+            $table->string('password');              // FIX: was missing, required for authentication
+            $table->rememberToken();                 // FIX: was missing, standard Laravel auth field
             $table->timestamps();
         });
 
