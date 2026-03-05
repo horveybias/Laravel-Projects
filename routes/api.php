@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\RoleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return response()->json([
             'user' => $request->user(),
+            'roles' => $request->user()->roles,
+            'permissions' => $request->user()->permissions,
         ]);
     });
     
@@ -21,5 +24,21 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/revoke-all-tokens', [AuthController::class, 'revokeAllTokens']);
     
-    Route::apiResource('posts', PostController::class);
+    // Post routes with permissions
+    Route::get('posts', [PostController::class, 'index'])->middleware('permission:view posts');
+    Route::post('posts', [PostController::class, 'store'])->middleware('permission:create posts');
+    Route::get('posts/{post}', [PostController::class, 'show'])->middleware('permission:view posts');
+    Route::patch('posts/{post}', [PostController::class, 'update'])->middleware('permission:edit posts');
+    Route::delete('posts/{post}', [PostController::class, 'destroy'])->middleware('permission:delete posts');
+
+    // Role management routes
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/users/{user}/roles', [RoleController::class, 'assignRole']);
+        Route::delete('/users/{user}/roles/{role}', [RoleController::class, 'removeRole']);
+        Route::post('/users/{user}/permissions', [RoleController::class, 'assignPermission']);
+        Route::delete('/users/{user}/permissions/{permission}', [RoleController::class, 'removePermission']);
+        Route::get('/roles', [RoleController::class, 'listRoles']);
+        Route::get('/permissions', [RoleController::class, 'listPermissions']);
+    });
 });
+
