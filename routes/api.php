@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EloquentExampleController;
+use App\Http\Controllers\FileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RoleController;
@@ -61,6 +62,26 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/posts/batch-publish', [EloquentExampleController::class, 'batchPublishPosts'])->name('batch-publish');
         Route::get('/users/{user}/posts', [EloquentExampleController::class, 'getUserPosts'])->name('user-posts');
         Route::get('/users/{user}/stats', [EloquentExampleController::class, 'getUserStats'])->name('user-stats');
+    });
+
+    // File Management Routes
+    Route::prefix('files')->name('files.')->group(function () {
+        Route::get('/', [FileController::class, 'index'])->name('index');
+        Route::post('/upload', [FileController::class, 'upload'])->name('upload');
+        Route::post('/upload-multiple', [FileController::class, 'uploadMultiple'])->name('upload-multiple');
+        Route::get('/statistics', [FileController::class, 'statistics'])->name('statistics');
+        Route::get('/folders', [FileController::class, 'getFolders'])->name('folders');
+        Route::get('/folders/{folder}', [FileController::class, 'getByFolder'])->name('by-folder');
+        Route::get('/folders/{folder}/statistics', [FileController::class, 'folderStatistics'])->name('folder-stats');
+        Route::get('/search', [FileController::class, 'search'])->name('search');
+        Route::get('/images', [FileController::class, 'getImages'])->name('images');
+        Route::get('/documents', [FileController::class, 'getDocuments'])->name('documents');
+        Route::get('/{file}', [FileController::class, 'show'])->name('show');
+        Route::get('/{file}/download', [FileController::class, 'download'])->name('download');
+        Route::patch('/{file}/rename', [FileController::class, 'rename'])->name('rename');
+        Route::patch('/{file}/move', [FileController::class, 'moveToFolder'])->name('move');
+        Route::delete('/{file}', [FileController::class, 'destroy'])->name('destroy');
+        Route::delete('/{file}/permanent', [FileController::class, 'forceDelete'])->name('force-delete');
     });
 
     // Role management routes

@@ -73,7 +73,15 @@ class User extends Authenticatable
     }
 
     /**
-     * Get unread notifications count.
+     * Get all files uploaded by the user.
+     */
+    public function files()
+    {
+        return $this->hasMany(File::class);
+    }
+
+    /**
+     * Get the user's unread notifications count.
      */
     public function unreadNotificationsCount(): int
     {
