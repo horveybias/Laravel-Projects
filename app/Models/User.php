@@ -47,4 +47,69 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Get all posts created by the user.
+     */
+    public function posts()
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    /**
+     * Get the user's published posts.
+     */
+    public function publishedPosts()
+    {
+        return $this->hasMany(Post::class)->published();
+    }
+
+    /**
+     * Get the user's draft posts.
+     */
+    public function draftPosts()
+    {
+        return $this->hasMany(Post::class)->draft();
+    }
+
+    /**
+     * Get unread notifications count.
+     */
+    public function unreadNotificationsCount(): int
+    {
+        return $this->unreadNotifications()->count();
+    }
+
+    /**
+     * Check if user has verified email.
+     */
+    public function isEmailVerified(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    /**
+     * Mark email as verified.
+     */
+    public function markEmailAsVerified(): bool
+    {
+        return $this->update(['email_verified_at' => now()]);
+    }
+
+    /**
+     * Get the user's full name.
+     */
+    public function getFullName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * Get user's initials from name.
+     */
+    public function getInitials(): string
+    {
+        $names = explode(' ', $this->name);
+        return implode('', array_map(fn($name) => strtoupper($name[0] ?? ''), $names));
+    }
 }

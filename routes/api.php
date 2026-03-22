@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EloquentExampleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\RoleController;
@@ -42,6 +43,24 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [NotificationController::class, 'deleteNotification'])->name('destroy');
         Route::delete('/', [NotificationController::class, 'deleteAllNotifications'])->name('destroy-all');
         Route::post('/test/welcome', [NotificationController::class, 'sendTestWelcomeNotification'])->name('test-welcome');
+    });
+
+    // Eloquent ORM Example Routes
+    Route::prefix('eloquent')->name('eloquent.')->group(function () {
+        Route::get('/posts', [EloquentExampleController::class, 'getAllPosts'])->name('all-posts');
+        Route::get('/posts/published', [EloquentExampleController::class, 'getPublishedPosts'])->name('published');
+        Route::get('/posts/search', [EloquentExampleController::class, 'searchPosts'])->name('search');
+        Route::get('/posts/stats', [EloquentExampleController::class, 'getPostStats'])->name('stats');
+        Route::get('/posts/advanced', [EloquentExampleController::class, 'getAdvancedPostList'])->name('advanced');
+        Route::get('/posts/last-days', [EloquentExampleController::class, 'getPostsFromLastDays'])->name('last-days');
+        Route::post('/posts', [EloquentExampleController::class, 'createPost'])->name('create');
+        Route::patch('/posts/{post}', [EloquentExampleController::class, 'updatePost'])->name('update');
+        Route::delete('/posts/{post}', [EloquentExampleController::class, 'deletePost'])->name('delete');
+        Route::patch('/posts/{post}/publish', [EloquentExampleController::class, 'publishPost'])->name('publish');
+        Route::patch('/posts/{post}/unpublish', [EloquentExampleController::class, 'unpublishPost'])->name('unpublish');
+        Route::post('/posts/batch-publish', [EloquentExampleController::class, 'batchPublishPosts'])->name('batch-publish');
+        Route::get('/users/{user}/posts', [EloquentExampleController::class, 'getUserPosts'])->name('user-posts');
+        Route::get('/users/{user}/stats', [EloquentExampleController::class, 'getUserStats'])->name('user-stats');
     });
 
     // Role management routes
